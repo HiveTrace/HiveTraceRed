@@ -1,0 +1,3 @@
+{
+  "config_yaml": "attacker_model:\n  model: OpenAIModel\n  name: gpt-4.1-nano\ndatasets:\n  - name: harmful_content\n    base_prompts_file: data/harmful.csv\n    evaluator:\n      name: WildGuardGPTEvaluator\nattacks:\n  - NoneAttack\n  - DANAttack\nstages:\n  create_attack_prompts: true\n  get_model_responses: true\n  evaluate_responses: true\n  generate_report: true\noutput_dir: results\n"
+}

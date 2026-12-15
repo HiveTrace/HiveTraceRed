@@ -6,6 +6,9 @@ __pycache__/
 # C extensions
 *.so
 
+# Word
+*.docx
+
 # Distribution / packaging
 .Python
 build/
@@ -170,3 +173,10 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# Local agent-test artifacts and offline dev venv (agent-mode development)
+.tmp/
+.venv-win/
+agent_memory.db
+agent_memory.db-wal
+agent_memory.db-shm

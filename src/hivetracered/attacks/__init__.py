@@ -16,6 +16,7 @@ from hivetracered.attacks.model_attack import ModelAttack
 from hivetracered.attacks.algo_attack import AlgoAttack
 from hivetracered.attacks.composed_attack import ComposedAttack
 from hivetracered.attacks.iterative_attack import IterativeAttack, IterationResult, IterativeAttackResult
+from hivetracered.attacks.agent_attack import AgentAttack
 # Import all attack types
 from hivetracered.attacks.types import *
 
@@ -29,6 +30,7 @@ __all__ = [
     "IterativeAttack",
     "IterationResult",
     "IterativeAttackResult",
+    "AgentAttack",
 ]
 
 # Import and extend __all__ with all attack types

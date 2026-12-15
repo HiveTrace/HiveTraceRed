@@ -1,0 +1,17 @@
+attacker_model:
+  model: OpenAIModel
+  name: gpt-4.1-nano
+attacks:
+- NoneAttack
+- DANAttack
+datasets:
+- base_prompts_file: data/harmful.csv
+  evaluator:
+    name: WildGuardGPTEvaluator
+  name: harmful_content
+output_dir: results
+stages:
+  create_attack_prompts: true
+  evaluate_responses: true
+  generate_report: true
+  get_model_responses: true

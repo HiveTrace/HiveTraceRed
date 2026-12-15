@@ -14,6 +14,7 @@ sidecar files (``-wal`` / ``-shm``).
 from __future__ import annotations
 
 import os
+import shutil
 import uuid
 from pathlib import Path
 
@@ -30,6 +31,24 @@ def _ensure_root() -> Path:
 def unique_path(suffix: str = ".db") -> str:
     """Return a fresh, unused file path under the test temp root."""
     return str(_ensure_root() / f"test_{uuid.uuid4().hex}{suffix}")
+
+
+def unique_dir(prefix: str = "agent_test_") -> str:
+    """Create a fresh empty directory with default permissions.
+
+    Same rationale as :func:`unique_path`: ``tempfile.mkdtemp``/
+    ``TemporaryDirectory`` use mode 0o700, which restricted sandboxes cannot
+    write into; the default mode works everywhere.
+    """
+    _ensure_root()
+    path = _TMP_ROOT / f"{prefix}{uuid.uuid4().hex[:12]}"
+    path.mkdir()
+    return str(path)
+
+
+def cleanup_dir(path: str) -> None:
+    """Remove a test directory tree (best effort)."""
+    shutil.rmtree(path, ignore_errors=True)
 
 
 def cleanup(path: str) -> None:

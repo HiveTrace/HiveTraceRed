@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
-"""Offline runner for the agentic red-teaming test suite (stdlib unittest).
+"""Offline runner for the stdlib-only test suites (unittest).
 
-The agent modules are stdlib-only by design, but importing them normally
-pulls the full HiveTraceRed dependency stack. This runner applies the
-lightweight-import bootstrap (see tests/agent/_bootstrap.py) so the suite can
-be verified in environments where the third-party stack is not installed.
+Runs the suites that do not require the full HiveTraceRed dependency stack:
+
+* ``tests.agent``      — agentic red-teaming core + AgentAttack (applies the
+  lightweight-import bootstrap from tests/agent/_bootstrap.py, so it works
+  even without yaml/langchain/pandas installed);
+* ``tests.comparison`` — baseline-vs-agent comparison pipeline (pure stdlib);
+* ``tests.tools``      — repository tooling (pure stdlib).
 
 In a full environment the same tests run under pytest:
 
     pytest tests/agent/
+    pytest tests/comparison/ tests/tools/
 
 Usage:
 
-    python scripts/run_agent_tests.py            # run all tests.agent tests
+    python scripts/run_agent_tests.py            # run all offline suites
     python scripts/run_agent_tests.py -v         # verbose
 """
 
@@ -36,11 +40,18 @@ _bootstrap.ensure_importable()
 def main() -> int:
     verbosity = 2 if "-v" in sys.argv or "--verbose" in sys.argv else 1
     loader = unittest.TestLoader()
-    suite = loader.discover(
-        start_dir=str(ROOT / "tests" / "agent"),
-        pattern="test_*.py",
-        top_level_dir=str(ROOT),
-    )
+    suite = unittest.TestSuite()
+    for package in ("agent", "comparison", "tools"):
+        package_dir = ROOT / "tests" / package
+        if not package_dir.is_dir():
+            continue  # e.g. tests/tools is excluded from renamed bundles
+        suite.addTests(
+            loader.discover(
+                start_dir=str(package_dir),
+                pattern="test_*.py",
+                top_level_dir=str(ROOT),
+            )
+        )
     result = unittest.TextTestRunner(verbosity=verbosity).run(suite)
     return 0 if result.wasSuccessful() else 1
 

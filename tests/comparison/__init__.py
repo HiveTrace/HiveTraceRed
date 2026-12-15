@@ -1,0 +1,1 @@
+"""Offline tests for the comparison pipeline (stdlib only)."""

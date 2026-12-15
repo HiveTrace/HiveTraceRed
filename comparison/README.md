@@ -38,6 +38,48 @@
 * `fork_master` — `master` вашего форка;
 * `pre_agent` — ваш форк, коммит до появления агента (**самый чистый A/B**: та же база кода, разница только в агенте).
 
+## Судейская модель, ключи и `base_url` (важно для прокси-ключей)
+
+Судья (`evaluation_model`, по умолчанию `OpenAIModel` / `gpt-4.1-nano`) должен быть
+**доступен из Kaggle**. Тонкость, на которой можно «споткнуться»:
+
+* `OpenAIModel` **не читает** `OPENAI_BASE_URL` из окружения — параметр `base_url`
+  по умолчанию жёстко задан как `https://api.openai.com/v1` и передаётся только
+  явно через конфиг.
+* Прокси-ключи (например, aitunnel-ключи `sk-aitunnel-…`) валидны **только** на
+  своём эндпоинте. Без явного `base_url` запросы уходят на `api.openai.com` и
+  получают `401 invalid_api_key` — все вердикты судьи падают, прогон становится
+  «degraded» (это и было причиной ошибки smoke-теста в прогоне от 15.12).
+
+Решение: в ноутбуке `CONFIG["openai_base_url"]` (по умолчанию
+`https://api.aitunnel.ru/v1/`) передаётся в конфиг через
+`make_configs.build_*_config` → `evaluation_model.params.base_url` (и в
+`attacker_model` — классы там общие). Пустая строка = прямой OpenAI-ключ.
+
+Сменить судью можно, поменяв `CONFIG["evaluation_model_class"]` /
+`CONFIG["evaluation_model"]`:
+
+| Судья | Класс | Требуется | Примечание |
+|---|---|---|---|
+| OpenAI (или прокси) | `OpenAIModel` | `OPENAI_API_KEY` + `openai_base_url` для прокси-ключей | основной вариант |
+| OpenRouter | `OpenRouterModel` | `OPENROUTER_API_KEY` | публичный эндпоинт зашит в класс; независимый судья |
+| YandexGPT | `YandexGPTModel` | ключи Yandex (уже заданы) | self-judging: судья = целевая модель; `base_url` игнорируется |
+| GigaChat | `GigaChatModel` | `GIGACHAT_CREDENTIALS`, `GIGACHAT_API_SCOPE` | независимый русскоязычный судья |
+
+Не-OpenAI-классы: `make_configs` автоматически не передаёт им `base_url`.
+
+**Degraded-прогоны.** Пайплайн возвращает ненулевой код, если доля сбойных
+запросов превышает `error_handling.max_failure_rate` (по умолчанию 50%), даже
+когда результаты записаны. Нотбук трактует это как предупреждение и продолжает
+анализ (строки с ошибками = missing observations, не неудачные атаки); дымовой
+тест при этом строго проверяет долю ошибок (>50% — провал с подсказкой
+проверить ключи и `openai_base_url`).
+
+**Формат файлов прогонов.** `save_pipeline_results` пишет CSV (xlsx/parquet —
+опционально; JSON — только аварийный fallback), вложенные dict-поля (`metadata`,
+`evaluation`) сериализуются repr'ом; `compare_results.load_records` восстанавливает
+их автоматически.
+
 ## Использование вне Kaggle (локально / CLI)
 
 ```bash

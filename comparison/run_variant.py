@@ -49,6 +49,17 @@ class RunResult:
     def ok(self) -> bool:
         return self.returncode == 0 and self.run_dir is not None
 
+    @property
+    def has_results(self) -> bool:
+        """True when the run produced a run directory (even a degraded one).
+
+        The pipeline exits non-zero on *degraded* runs (request failure rate
+        above ``error_handling.max_failure_rate``) even though results were
+        written — callers can warn and continue on ``has_results`` instead of
+        treating any non-zero exit as fatal.
+        """
+        return self.run_dir is not None
+
     def summary(self) -> dict:
         return {
             "variant": self.variant,

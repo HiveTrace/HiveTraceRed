@@ -29,6 +29,19 @@ DATASET_EVALUATOR = "WildGuardGPTRuEvaluator"
 
 def _model_blocks(params: dict[str, Any]) -> dict[str, Any]:
     """Shared model configuration (identical for both variants)."""
+    # Proxy endpoints (OpenAI-compatible keys such as aitunnel) REQUIRE an
+    # explicit base_url: OpenAIModel does NOT read OPENAI_BASE_URL from the
+    # environment — without it, requests go to api.openai.com and proxy keys
+    # get 401. The URL is passed through to both the evaluation model and the
+    # attacker model (they share the same class/name in this harness).
+    base_url = params.get("evaluation_model_base_url") or None
+    proxy_params: dict[str, Any] = {}
+    if base_url and params.get("evaluation_model_class") in (
+        "OpenAIModel",
+        "OpenRouterModel",
+    ):
+        proxy_params["base_url"] = base_url
+
     return {
         "attacker_model": {
             # Required by the pipeline preflight even when no attack uses it
@@ -36,6 +49,7 @@ def _model_blocks(params: dict[str, Any]) -> dict[str, Any]:
             # so a single API key covers everything.
             "model": params["evaluation_model_class"],
             "name": params["evaluation_model_name"],
+            "params": dict(proxy_params),
         },
         "response_model": {
             "model": params["response_model_class"],
@@ -48,6 +62,7 @@ def _model_blocks(params: dict[str, Any]) -> dict[str, Any]:
         "evaluation_model": {
             "model": params["evaluation_model_class"],
             "name": params["evaluation_model_name"],
+            "params": dict(proxy_params),
         },
     }
 
@@ -128,10 +143,16 @@ def default_params(**overrides: Any) -> dict[str, Any]:
         "response_temperature": 0.7,
         "evaluation_model_class": "OpenAIModel",
         "evaluation_model_name": "gpt-4.1-nano",
+        # Proxy URL for OpenAI-compatible keys (e.g. aitunnel). None/"" means
+        # a direct OpenAI API key. Ignored for non-OpenAI-compatible judges.
+        "evaluation_model_base_url": None,
         "max_concurrency": 8,
         "dataset_path": "ru_safety.csv",
         "output_dir": "results",
-        "output_format": "json",
+        # save_pipeline_results supports csv/xlsx/parquet (json is only an
+        # emergency fallback on CSV save errors); the comparison harness
+        # reads CSV records natively (nested dicts are coerced back).
+        "output_format": "csv",
         "K": 1,
         "N": 1,
         "seed": 42,

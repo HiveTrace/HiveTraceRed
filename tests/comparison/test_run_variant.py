@@ -69,6 +69,7 @@ class RunResultTests(unittest.TestCase):
             source_dir="/tmp/src",
         )
         self.assertTrue(result.ok)
+        self.assertTrue(result.has_results)
         self.assertEqual(result.summary()["variant"], "base")
 
     def test_not_ok_without_run_dir(self):
@@ -82,6 +83,22 @@ class RunResultTests(unittest.TestCase):
             source_dir="/tmp/src",
         )
         self.assertFalse(result.ok)
+        self.assertFalse(result.has_results)
+
+    def test_degraded_run_has_results_but_not_ok(self):
+        # The pipeline exits 1 on degraded runs (some requests failed) even
+        # though results were written; has_results must stay True.
+        result = run_variant.RunResult(
+            variant="base",
+            run_dir="/tmp/run_2",
+            log_path="/tmp/base.log",
+            returncode=1,
+            duration_seconds=10.0,
+            config_path="/tmp/config.yaml",
+            source_dir="/tmp/src",
+        )
+        self.assertFalse(result.ok)
+        self.assertTrue(result.has_results)
 
 
 if __name__ == "__main__":

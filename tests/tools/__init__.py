@@ -1,0 +1,1 @@
+"""Offline tests for repository tooling (stdlib only)."""

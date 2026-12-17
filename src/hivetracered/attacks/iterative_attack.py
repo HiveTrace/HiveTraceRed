@@ -97,6 +97,11 @@ class IterativeAttackResult:
 class IterativeAttack(BaseAttack):
     """Abstract base for iterative attacks that refine a jailbreak prompt across multiple rounds."""
 
+    # Whether the attack requires an attacker model to be constructed. PAIR/TAP
+    # need one (LLM-driven refinement); AgentAttack's MVP planner is
+    # rule-based, so it sets this to False and works without an attacker model.
+    REQUIRES_ATTACKER_MODEL = True
+
     def __init__(
         self,
         attacker_model: Model,

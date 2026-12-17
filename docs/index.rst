@@ -45,6 +45,7 @@ Table of Contents
    user-guide/model-integration
    user-guide/web-models
    user-guide/evaluators
+   user-guide/agent-mode
 
 .. toctree::
    :maxdepth: 2

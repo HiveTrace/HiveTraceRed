@@ -16,6 +16,9 @@ from hivetracered.registry import Registry
 Registry.discover("hivetracered.models")
 Registry.discover("hivetracered.attacks.types")
 Registry.discover("hivetracered.evaluators")
+# Agentic attack (lives outside the types/ tree; imported explicitly so the
+# @Registry.attack decorator fires even if hivetracered.attacks isn't loaded).
+Registry.discover("hivetracered.attacks.agent_attack")
 
 # Re-export base classes for existing downstream imports.
 

@@ -80,7 +80,9 @@ def _build_iterative_attack(attack_class, attack_config, attack_name, params,
         attack_config, attack_name, evaluator, evaluation_model, setup_evaluator_fn
     )
 
-    if not attacker_model:
+    # Attacks may declare REQUIRES_ATTACKER_MODEL = False (e.g. AgentAttack,
+    # whose MVP planner is rule-based) and then build without an attacker model.
+    if getattr(attack_class, "REQUIRES_ATTACKER_MODEL", True) and not attacker_model:
         raise ValueError(f"Attacker model is required for iterative attack '{attack_name}'")
     if not target_model:
         raise ValueError(f"Target model is required for iterative attack '{attack_name}'")
